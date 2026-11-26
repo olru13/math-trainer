@@ -281,9 +281,9 @@
     let total = 0;
 
     if (settings.composition.enabled) {
-      // Числа 2..10, для кожного X є (X + 1) прикладів -> 63
+      // Числа 2..10, для кожного X є (X - 1) прикладів без нуля -> 45
       for (let x = 2; x <= 10; x++) {
-        total += (x + 1);
+        total += (x - 1);
       }
     }
 
@@ -315,9 +315,9 @@
       multiplication: []
     };
 
-    if (settings.composition.enabled) {
+if (settings.composition.enabled) {
       for (let x = 2; x <= 10; x++) {
-        for (let a = 0; a <= x; a++) {
+        for (let a = 1; a < x; a++) {
           pools.composition.push({
             id: `comp_${x}_${a}`,
             section: 'composition',
