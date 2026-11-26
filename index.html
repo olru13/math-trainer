@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="background-color" content="#0b0e14">
+  <meta name="description" content="Дитячий математичний тренажер із золотими монетами">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Золоті Монети — Математичний тренажер</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg">
+  <link rel="apple-touch-icon" href="./icon-192.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ЗАКРІПЛЕНА СТРІЧКА-ЛІЧИЛЬНИК (Екрани 2 та 3) -->
+    <header id="top-status-bar" class="top-status-bar hidden" aria-label="Прогрес забігу">
+      <div class="status-bar-content">
+        <div class="coin-counter" aria-live="polite">
+          <svg class="coin-svg coin-svg--bar" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <radialGradient id="coinGradBar" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="55%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </radialGradient>
+            </defs>
+            <circle cx="16" cy="16" r="14" fill="url(#coinGradBar)" stroke="#fef08a" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="10.2" fill="none" stroke="#b45309" stroke-width="1.2" opacity="0.65"/>
+            <text x="16" y="21" text-anchor="middle" font-size="14" font-weight="800" fill="#78350f" font-family="sans-serif">★</text>
+          </svg>
+          <span id="coin-score" class="coin-score">0</span>
+          <span class="coin-divider">/</span>
+          <span id="coin-goal" class="coin-goal">50</span>
+        </div>
+
+        <button id="btn-exit-run" class="btn-icon btn-exit-run" type="button" aria-label="Вийти із забігу" title="Вийти із забігу">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="top-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="top-progress-fill" class="top-progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- ЕКРАН 1: СТАРТОВИЙ ЕКРАН -->
+    <main id="screen-start" class="screen screen-start">
+      <div class="start-hero">
+        <div class="hero-coin-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="76" height="76">
+            <defs>
+              <radialGradient id="coinGradHero" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="url(#coinGradHero)" stroke="#fde047" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="21" fill="none" stroke="#92400e" stroke-width="2" opacity="0.6"/>
+            <text x="32" y="41" text-anchor="middle" font-size="26" font-weight="900" fill="#78350f" font-family="sans-serif">★</text>
+          </svg>
+        </div>
+        <h1 class="app-title">Золоті Монети</h1>
+        <p class="app-subtitle">Обери ціль на цей забіг</p>
+      </div>
+
+      <section class="goal-picker-card" aria-label="Вибір цілі монет">
+        <div class="goal-stepper">
+          <button id="btn-goal-dec" class="btn-step" type="button" aria-label="Зменшити ціль на 10">
+            <span aria-hidden="true">◀</span>
+          </button>
+
+          <label class="goal-input-wrap" for="input-goal">
+            <input
+              id="input-goal"
+              class="goal-input"
+              type="number"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              min="1"
+              step="1"
+              value="50"
+              aria-label="Кількість монет у цілі"
+            >
+          </label>
+
+          <button id="btn-goal-inc" class="btn-step" type="button" aria-label="Збільшити ціль на 10">
+            <span aria-hidden="true">▶</span>
+          </button>
+        </div>
+
+        <p id="goal-hint" class="goal-hint">
+          Рекомендовано - <span id="hint-recommended">128</span>, Максимально - <span id="hint-max">171</span>
+        </p>
+
+        <div id="start-error-msg" class="start-error-msg hidden" role="alert"></div>
+      </section>
+
+      <div class="start-bottom-bar">
+        <button id="btn-start-run" class="btn-primary btn-start-run" type="button">
+          Почати
+        </button>
+        <button id="btn-open-settings" class="btn-settings" type="button" aria-label="Налаштування" title="Налаштування">
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ЕКРАН 2: ОСНОВНИЙ ЕКРАН ЗАБІГУ -->
+    <main id="screen-hub" class="screen screen-hub hidden">
+      <!-- Блок досягнення мети -->
+      <section id="goal-achieved-banner" class="goal-achieved-banner hidden" aria-live="polite">
+        <div class="banner-header">
+          <span class="banner-trophy" aria-hidden="true">🏆</span>
+          <h2 id="banner-goal-title" class="banner-goal-title">Ви досягли мети в 50 монет</h2>
+        </div>
+        <div class="banner-details">
+          <div class="banner-detail-row">
+            <span class="banner-label">Тривалість сесії:</span>
+            <strong id="banner-duration" class="banner-value">00 хв 00 сек</strong>
+          </div>
+          <div class="banner-detail-row">
+            <span class="banner-label">Час досягнення:</span>
+            <strong id="banner-datetime" class="banner-value">—</strong>
+          </div>
+        </div>
+        <button id="btn-banner-exit" class="btn-banner-exit" type="button">Вийти</button>
+      </section>
+
+      <!-- Блок: Склад числа -->
+      <section id="block-comp" class="exercise-card">
+        <div class="card-header">
+          <h2 class="card-title">Склад числа</h2>
+          <span id="badge-comp-count" class="card-badge">0 / 63</span>
+        </div>
+        <div id="grid-comp-numbers" class="number-grid number-grid--comp"></div>
+        <div class="mode-actions-row">
+          <button id="btn-comp-seq" class="btn-mode btn-mode--wide" type="button" data-fill="horizontal">
+            <span class="btn-fill-layer"></span>
+            <span class="btn-label">По порядку</span>
+          </button>
+          <button id="btn-comp-rand" class="btn-mode btn-mode--wide" type="button" data-fill="horizontal">
+            <span class="btn-fill-layer"></span>
+            <span class="btn-label">Випадково всі</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Блок: Додавання -->
+      <section id="block-add" class="exercise-card">
+        <div class="card-header">
+          <h2 class="card-title">Додавання</h2>
+          <span id="badge-add-count" class="card-badge">0 / 10</span>
+        </div>
+        <button id="btn-add-start" class="btn-mode btn-mode--start" type="button" data-fill="horizontal">
+          <span class="btn-fill-layer"></span>
+          <span class="btn-label">Старт</span>
+        </button>
+      </section>
+
+      <!-- Блок: Віднімання -->
+      <section id="block-sub" class="exercise-card">
+        <div class="card-header">
+          <h2 class="card-title">Віднімання</h2>
+          <span id="badge-sub-count" class="card-badge">0 / 10</span>
+        </div>
+        <button id="btn-sub-start" class="btn-mode btn-mode--start" type="button" data-fill="horizontal">
+          <span class="btn-fill-layer"></span>
+          <span class="btn-label">Старт</span>
+        </button>
+      </section>
+
+      <!-- Блок: Таблиця множення -->
+      <section id="block-mul" class="exercise-card">
+        <div class="card-header">
+          <h2 class="card-title">Таблиця множення</h2>
+          <span id="badge-mul-count" class="card-badge">0 / 88</span>
+        </div>
+        <div id="grid-mul-numbers" class="number-grid number-grid--mul"></div>
+        <div class="mode-actions-row">
+          <button id="btn-mul-seq" class="btn-mode btn-mode--wide" type="button" data-fill="horizontal">
+            <span class="btn-fill-layer"></span>
+            <span class="btn-label">По порядку</span>
+          </button>
+          <button id="btn-mul-rand" class="btn-mode btn-mode--wide" type="button" data-fill="horizontal">
+            <span class="btn-fill-layer"></span>
+            <span class="btn-label">Випадково всі</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ЕКРАН 3: ЕКРАН ВИКОНАННЯ ВПРАВИ -->
+    <main id="screen-exercise" class="screen screen-exercise hidden">
+      <div class="exercise-subnav">
+        <button id="btn-exercise-back" class="btn-back" type="button" aria-label="Повернутися до вибору вправ">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <div id="exercise-mode-title" class="exercise-mode-title">Склад числа - 8</div>
+      </div>
+
+      <section class="task-stage" aria-live="polite">
+        <div id="task-prompt" class="task-prompt">Число 8 складається з:</div>
+        <div id="task-expression-row" class="task-expression-row">
+          <span id="task-prefix" class="task-prefix hidden">3 +</span>
+          <div id="answer-box" class="answer-box is-active" role="textbox" tabindex="0" aria-label="Поле введення відповіді">
+            <span id="answer-value" class="answer-value"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Індикатор помилок (3 секції) -->
+      <div id="error-bar" class="error-bar" aria-label="Індикатор спроб">
+        <div class="error-segment" data-index="0"></div>
+        <div class="error-segment" data-index="1"></div>
+        <div class="error-segment" data-index="2"></div>
+      </div>
+
+      <!-- Вбудована екранна цифрова клавіатура -->
+      <section id="keypad" class="keypad" aria-label="Цифрова клавіатура">
+        <button class="key-btn" type="button" data-key="1">1</button>
+        <button class="key-btn" type="button" data-key="2">2</button>
+        <button class="key-btn" type="button" data-key="3">3</button>
+        <button class="key-btn" type="button" data-key="4">4</button>
+        <button class="key-btn" type="button" data-key="5">5</button>
+        <button class="key-btn" type="button" data-key="6">6</button>
+        <button class="key-btn" type="button" data-key="7">7</button>
+        <button class="key-btn" type="button" data-key="8">8</button>
+        <button class="key-btn" type="button" data-key="9">9</button>
+        <div class="key-spacer" aria-hidden="true"></div>
+        <button class="key-btn" type="button" data-key="0">0</button>
+        <button class="key-btn key-btn--backspace" type="button" data-key="backspace" aria-label="Видалити символ">⌫</button>
+      </section>
+    </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО: НАЛАШТУВАННЯ -->
+    <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="settings-title" class="modal-title">Налаштування</h2>
+          <button id="btn-close-settings" class="btn-icon btn-close-modal" type="button" aria-label="Закрити налаштування">✕</button>
+        </div>
+
+        <div class="modal-body settings-body">
+          <!-- Розділ 1: Склад числа -->
+          <div class="settings-section" id="settings-sec-comp">
+            <label class="checkbox-row checkbox-row--main">
+              <input type="checkbox" id="chk-comp-enabled" checked>
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-label">Склад числа</span>
+            </label>
+            <div class="settings-subitems" id="sub-comp">
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-comp-random-within" checked>
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">Випадково в рамках одного числа</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Розділ 2: Додавання -->
+          <div class="settings-section" id="settings-sec-add">
+            <label class="checkbox-row checkbox-row--main">
+              <input type="checkbox" id="chk-add-enabled" checked>
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-label">Додавання</span>
+            </label>
+            <div class="settings-subitems" id="sub-add">
+              <div class="settings-group-label">Діапазони:</div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-add-r1" checked>
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">(1..9) + (1..9)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-add-r2">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">(1..91) + (1..9)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-add-r3">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">(1..99) + (1..99) <small>(сума ≤ 99)</small></span>
+              </label>
+
+              <div class="settings-divider"></div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-add-same-ten">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">В межах одного десятка</span>
+              </label>
+
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="slider-add-count">Кількість прикладів</label>
+                  <span id="val-add-count" class="slider-value">10</span>
+                </div>
+                <input type="range" id="slider-add-count" min="0" max="100" step="5" value="10">
+              </div>
+            </div>
+          </div>
+
+          <!-- Розділ 3: Віднімання -->
+          <div class="settings-section" id="settings-sec-sub">
+            <label class="checkbox-row checkbox-row--main">
+              <input type="checkbox" id="chk-sub-enabled" checked>
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-label">Віднімання</span>
+            </label>
+            <div class="settings-subitems" id="sub-sub">
+              <div class="settings-group-label">Діапазони:</div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-sub-r1" checked>
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">(1..9) - (1..9)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-sub-r2">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">(1..99) - (1..9)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-sub-r3">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">(1..99) - (1..99)</span>
+              </label>
+
+              <div class="settings-divider"></div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-sub-same-ten">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">В межах одного десятка</span>
+              </label>
+
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="slider-sub-count">Кількість прикладів</label>
+                  <span id="val-sub-count" class="slider-value">10</span>
+                </div>
+                <input type="range" id="slider-sub-count" min="0" max="100" step="5" value="10">
+              </div>
+            </div>
+          </div>
+
+          <!-- Розділ 4: Таблиця множення -->
+          <div class="settings-section" id="settings-sec-mul">
+            <label class="checkbox-row checkbox-row--main">
+              <input type="checkbox" id="chk-mul-enabled" checked>
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-label">Таблиця множення</span>
+            </label>
+            <div class="settings-subitems" id="sub-mul">
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-mul-random-within" checked>
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">Випадково в рамках одного числа</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-save-settings" class="btn-primary" type="button">Готово</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПОП-АП ПІДТВЕРДЖЕННЯ ВИХОДУ ІЗ ЗАБІГУ -->
+    <div id="modal-exit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title">
+      <div class="modal-card">
+        <h3 id="exit-modal-title" class="popup-title">Вийти із забігу?</h3>
+        <p class="popup-text">Поточний прогрес буде втрачено</p>
+        <div class="popup-actions">
+          <button id="btn-exit-cancel" class="btn-secondary" type="button">Скасувати</button>
+          <button id="btn-exit-confirm" class="btn-danger" type="button">Вийти</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПОП-АП ПОМИЛКИ (3-ТЯ НЕВДАЛА СПРОБА) -->
+    <div id="modal-fail" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fail-modal-text">
+      <div class="modal-card modal-card--fail">
+        <div class="popup-icon popup-icon--fail" aria-hidden="true">!</div>
+        <p id="fail-modal-text" class="popup-text popup-text--large">
+          На жаль, ви помилились. Правильна відповідь - <strong id="fail-correct-answer">0</strong>
+        </p>
+        <button id="btn-fail-ack" class="btn-fail-penalty" type="button">
+          <span>Віддати 1</span>
+          <svg class="coin-svg coin-svg--inline" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/>
+            <text x="16" y="21" text-anchor="middle" font-size="14" font-weight="800" fill="#78350f" font-family="sans-serif">★</text>
+          </svg>
+          <span>монету</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ВІТАЛЬНИЙ ПОП-АП ДОСЯГНЕННЯ МЕТИ -->
+    <div id="modal-goal-reached" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goal-reached-title">
+      <div class="modal-card modal-card--gold">
+        <div class="popup-trophy" aria-hidden="true">🎉🏆🎉</div>
+        <h3 id="goal-reached-title" class="popup-title popup-title--gold">Вітаємо!</h3>
+        <p class="popup-text popup-text--large">
+          Ти зібрав <strong id="goal-modal-count" class="text-gold">50</strong> золотих монет і досяг своєї мети!
+        </p>
+        <button id="btn-goal-ok" class="btn-gold" type="button">Добре</button>
+      </div>
+    </div>
+
+    <!-- ТОСТ-ПОВІДОМЛЕННЯ -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
