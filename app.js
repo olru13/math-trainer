@@ -300,10 +300,9 @@
     }
 
     if (settings.multiplication.enabled) {
-      // Числа 2..9, для кожного X є 11 прикладів (0..10) -> 88
-      total += 8 * 11;
+      // Числа 2..9, для кожного X є 9 прикладів (2..10) -> 72
+      total += 8 * 9;
     }
-
     return total;
   }
 
@@ -344,7 +343,7 @@ if (settings.composition.enabled) {
 
     if (settings.multiplication.enabled) {
       for (let x = 2; x <= 9; x++) {
-        for (let b = 0; b <= 10; b++) {
+        for (let b = 2; b <= 10; b++) {
           pools.multiplication.push({
             id: `mul_${x}_${b}`,
             section: 'multiplication',
